@@ -21,7 +21,16 @@ cd page && python3 -m http.server 3000
 # or:  npx serve page -l 3000
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`. The page has two buttons.
+
+## Same-origin baseline (the SOP line)
+
+- **Load users (same-origin → :3000)** — fetches `./users-local.json` from the page's
+  own origin. Always works, no CORS header involved — SOP allows same-origin reads.
+- **Load users (cross-origin → :4000)** — the fetch the two demos below are about.
+
+Same `fetch()` code; only the origin differs. That is the line SOP draws — and the line
+CORS exists to cross.
 
 ## Demo 1 — with `*`  →  WORKS
 

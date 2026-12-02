@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CORS demo — user list</title>
+  <title>CORS demo — same-origin vs cross-origin</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 640px;
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 660px;
            margin: 40px auto; padding: 0 16px; color: #1c1c2a; }
     h1 { font-size: 1.35rem; }
     p  { color: #555; }
     code { background: #f1f1f6; padding: 2px 6px; border-radius: 5px; font-size: .9em; }
-    button { font-size: 1rem; padding: 9px 18px; border-radius: 10px;
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
+    button { font-size: .98rem; padding: 10px 16px; border-radius: 10px;
              border: 1px solid #c9c9d6; background: #fff; cursor: pointer; }
     button:hover { background: #f6f6fb; }
-    #status { margin: 18px 0; padding: 11px 15px; border-radius: 10px; font-weight: 600;
-              display: none; }
+    #cross { border-color: #e0a84e; }
+    #local { border-color: #7fc48e; }
+    #status { margin: 8px 0 16px; padding: 11px 15px; border-radius: 10px;
+              font-weight: 600; display: none; }
     #status.show { display: block; }
     .ok  { background: #e7f6ec; color: #1e7a37; }
     .err { background: #fdeaea; color: #b11818; }
@@ -23,39 +26,48 @@
          margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
     .role { font-size: .78rem; background: #ececfb; color: #4a4a86;
             padding: 3px 10px; border-radius: 999px; }
+    .hint { font-size: .85rem; color: #888; }
   </style>
 </head>
 <body>
-  <h1>Users from <code>http://localhost:4000</code></h1>
-  <p>This page is served from <code>http://localhost:3000</code> — a <strong>different origin</strong>,
-     so the fetch below is cross-origin and governed by CORS.</p>
+  <h1>Users — same-origin vs cross-origin</h1>
+  <p>This page runs on <code>http://localhost:3000</code>. Same <code>fetch()</code> code,
+     two sources — watch which one needs CORS.</p>
 
-  <button id="load">Load users (cross-origin fetch)</button>
+  <div class="btns">
+    <button id="cross">Load users (cross-origin &rarr; :4000)</button>
+    <button id="local">Load users (same-origin &rarr; :3000)</button>
+  </div>
+  <p class="hint">Same-origin reads need no CORS header (SOP allows it). Cross-origin reads
+     are blocked unless the server sends <code>Access-Control-Allow-Origin</code>.</p>
+
   <div id="status"></div>
   <ul id="list"></ul>
 
   <script>
-    const API = "http://localhost:4000/users";
     const statusEl = document.getElementById("status");
     const listEl = document.getElementById("list");
 
-    document.getElementById("load").addEventListener("click", loadUsers);
+    document.getElementById("cross").addEventListener("click",
+      () => load("http://localhost:4000/users", "cross-origin :4000 (needs CORS)"));
+    document.getElementById("local").addEventListener("click",
+      () => load("./users-local.json", "same-origin :3000 (no CORS needed)"));
 
-    async function loadUsers() {
+    async function load(url, label) {
       statusEl.className = "show";
-      statusEl.textContent = "Loading...";
+      statusEl.textContent = "Loading " + label + "...";
       listEl.innerHTML = "";
 
       try {
-        const res = await fetch(API);
+        const res = await fetch(url);
         const users = await res.json();
 
         for (const u of users) {
           const li = document.createElement("li");
           const left = document.createElement("span");
-          left.innerHTML = "<strong></strong> &mdash; ";
-          left.querySelector("strong").textContent = u.name;
-          left.appendChild(document.createTextNode(u.email));
+          const strong = document.createElement("strong");
+          strong.textContent = u.name;
+          left.append(strong, document.createTextNode(" — " + u.email));
           const role = document.createElement("span");
           role.className = "role";
           role.textContent = u.role;
@@ -64,10 +76,10 @@
         }
 
         statusEl.className = "show ok";
-        statusEl.textContent = "OK — loaded " + users.length + " users (CORS allowed the read)";
+        statusEl.textContent = "OK — loaded " + users.length + " users from " + label;
       } catch (err) {
         statusEl.className = "show err";
-        statusEl.textContent = "BLOCKED — the browser refused the read (see the console for the CORS error)";
+        statusEl.textContent = "BLOCKED — " + label + " (see the console for the CORS error)";
         console.error(err);
       }
     }

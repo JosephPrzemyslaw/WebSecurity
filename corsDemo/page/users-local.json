@@ -1,0 +1,5 @@
+[
+  { "id": 101, "name": "Local Ada",    "email": "ada@local.test",    "role": "admin"  },
+  { "id": 102, "name": "Local Jan",    "email": "jan@local.test",    "role": "user"   },
+  { "id": 103, "name": "Local Zofia",  "email": "zofia@local.test",  "role": "editor" }
+]
