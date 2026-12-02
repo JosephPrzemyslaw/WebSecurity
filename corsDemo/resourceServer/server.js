@@ -14,7 +14,7 @@ const users = [
 
 http.createServer((req, res) => {
   if (req.method === "GET" && req.url === "/users") {
-    res.setHeader("Access-Control-Allow-Origin", "*");   // Demo 1: any origin may read
+    res.setHeader("Access-Control-Allow-Origin", "");   // Demo 1: no origin may read
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.end(JSON.stringify(users));
     return;
