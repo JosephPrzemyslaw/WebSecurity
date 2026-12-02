@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CORS demo — user list</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 640px;
+           margin: 40px auto; padding: 0 16px; color: #1c1c2a; }
+    h1 { font-size: 1.35rem; }
+    p  { color: #555; }
+    code { background: #f1f1f6; padding: 2px 6px; border-radius: 5px; font-size: .9em; }
+    button { font-size: 1rem; padding: 9px 18px; border-radius: 10px;
+             border: 1px solid #c9c9d6; background: #fff; cursor: pointer; }
+    button:hover { background: #f6f6fb; }
+    #status { margin: 18px 0; padding: 11px 15px; border-radius: 10px; font-weight: 600;
+              display: none; }
+    #status.show { display: block; }
+    .ok  { background: #e7f6ec; color: #1e7a37; }
+    .err { background: #fdeaea; color: #b11818; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 11px 15px; border: 1px solid #ececf2; border-radius: 12px;
+         margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
+    .role { font-size: .78rem; background: #ececfb; color: #4a4a86;
+            padding: 3px 10px; border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <h1>Users from <code>http://localhost:4000</code></h1>
+  <p>This page is served from <code>http://localhost:3000</code> — a <strong>different origin</strong>,
+     so the fetch below is cross-origin and governed by CORS.</p>
+
+  <button id="load">Load users (cross-origin fetch)</button>
+  <div id="status"></div>
+  <ul id="list"></ul>
+
+  <script>
+    const API = "http://localhost:4000/users";
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("list");
+
+    document.getElementById("load").addEventListener("click", loadUsers);
+
+    async function loadUsers() {
+      statusEl.className = "show";
+      statusEl.textContent = "Loading...";
+      listEl.innerHTML = "";
+
+      try {
+        const res = await fetch(API);
+        const users = await res.json();
+
+        for (const u of users) {
+          const li = document.createElement("li");
+          const left = document.createElement("span");
+          left.innerHTML = "<strong></strong> &mdash; ";
+          left.querySelector("strong").textContent = u.name;
+          left.appendChild(document.createTextNode(u.email));
+          const role = document.createElement("span");
+          role.className = "role";
+          role.textContent = u.role;
+          li.append(left, role);
+          listEl.appendChild(li);
+        }
+
+        statusEl.className = "show ok";
+        statusEl.textContent = "OK — loaded " + users.length + " users (CORS allowed the read)";
+      } catch (err) {
+        statusEl.className = "show err";
+        statusEl.textContent = "BLOCKED — the browser refused the read (see the console for the CORS error)";
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
